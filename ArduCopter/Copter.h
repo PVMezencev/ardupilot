@@ -227,6 +227,7 @@ public:
     friend class ModeZigZag;
     friend class ModeAutorotate;
     friend class ModeTurtle;
+    friend class ModeToArucoLand;
 
     friend class _AutoTakeoff;
 
@@ -1101,6 +1102,10 @@ private:
 #endif
 #if MODE_TURTLE_ENABLED
     ModeTurtle mode_turtle;
+#endif
+
+#if MODE_TO_ARUCO_LAND_ENABLED
+    ModeToArucoLand mode_to_aruco_land;
 #endif
 
     // mode.cpp

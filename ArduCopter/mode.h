@@ -9,6 +9,7 @@
 #include "afs_copter.h"
 #endif
 
+
 class Parameters;
 class ParametersG2;
 
@@ -101,6 +102,8 @@ public:
         AUTOROTATE =   26,  // Autonomous autorotation
         AUTO_RTL =     27,  // Auto RTL, this is not a true mode, AUTO will report as this mode if entered to perform a DO_LAND_START Landing sequence
         TURTLE =       28,  // Flip over after crash
+        //
+        TO_ARUCO_LAND = 33, // Auto-landing on arucode
 
         // Mode number 30 reserved for "offboard" for external/lua control.
 
@@ -2080,3 +2083,68 @@ private:
 
 };
 #endif
+
+
+#if MODE_TO_ARUCO_LAND_ENABLED
+
+typedef struct {
+    uint32_t timestamp_ms;
+    float roll_correction;
+    float pitch_correction;
+    float marker_distance;
+    float marker_size;
+    uint8_t target_system;
+    uint8_t target_component;
+    uint8_t state;
+} raspberry_control_t;
+
+class ModeToArucoLand : public Mode {
+public:
+    using Mode::Mode;
+    Number mode_number() const override { return Number::TO_ARUCO_LAND; }
+
+    bool init(bool ignore_checks) override;
+    void run() override;
+
+    bool requires_GPS() const override { return false; }
+    bool has_manual_throttle() const override { return false; }
+    bool allows_arming(AP_Arming::Method method) const override { return false; };
+    bool is_autopilot() const override { return true; }
+    bool is_landing() const override { return true; };
+
+    void do_not_use_GPS();
+
+
+    void handle_raspberry_message(const raspberry_control_t& packet);
+
+
+protected:
+    const char *name() const override { return "TO_ARUCO_LAND"; }
+    const char *name4() const override { return "ARUC"; }
+
+private:
+    enum State {
+        STATE_SEARCH,      // Поиск маркера
+        STATE_APPROACH,    // Приближение к маркеру
+        STATE_LAND         // Посадка
+    };
+
+    State _state{STATE_SEARCH};
+    uint32_t _last_update_ms{0};
+    uint32_t _search_start_ms{0};
+    float _target_yaw{0.0f};
+    float _search_radius{1.0f};
+
+    // Данные от RPi
+    float _last_roll_correction{0.0f};
+    float _last_pitch_correction{0.0f};
+    float _last_marker_distance{0.0f};
+    uint32_t _last_raspberry_msg_ms{0};
+
+    void update_search();
+    void update_approach();
+    void update_land();
+    void check_raspberry_timeout();
+};
+
+#endif // MODE_TO_ARUCO_LAND_ENABLED

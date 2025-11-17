@@ -70,6 +70,13 @@
 // Rangefinder
 //
 
+
+
+#ifndef MODE_TO_ARUCO_LAND_ENABLED
+  #define MODE_TO_ARUCO_LAND_ENABLED 1
+#endif
+
+
 #ifndef RANGEFINDER_FILT_DEFAULT
  # define RANGEFINDER_FILT_DEFAULT 0.5f     // filter for rangefinder distance
 #endif

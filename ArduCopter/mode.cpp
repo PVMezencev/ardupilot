@@ -152,6 +152,11 @@ Mode *Copter::mode_from_mode_num(const Mode::Number mode)
             return &mode_turtle;
 #endif
 
+#if MODE_TO_ARUCO_LAND_ENABLED
+        case Mode::Number::TO_ARUCO_LAND:
+            return &mode_to_aruco_land;
+#endif
+
         default:
             break;
     }
